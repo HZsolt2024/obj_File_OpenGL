@@ -12,6 +12,31 @@ public class Shader
     public Shader(GL gl, string vertexSource, string fragmentSource)
     {
         _gl = gl;
+
+
+        //Compile the shaders
+        uint vertexShader = CompileShader(ShaderType.VertexShader, vertexSource);
+        uint fragmentShader = CompileShader(ShaderType.FragmentShader, fragmentSource);
+
+        //Link them to an executeable program
+        Handle = _gl.CreateProgram();
+        _gl.AttachShader(Handle, vertexShader);
+        _gl.AttachShader(Handle, fragmentShader);
+        _gl.LinkProgram(Handle);
+        
+
+        //Check for linking errors
+        _gl.GetProgram(Handle, ProgramPropertyARB.LinkStatus, out int status);
+        if(status == 0)
+        {
+            throw new Exception($"Error in linking shader program: {_gl.GetProgramInfoLog(Handle)}");
+        }
+
+        //Cleanup shaders after linking them up
+        _gl.DetachShader(Handle, vertexShader);
+        _gl.DetachShader(Handle, fragmentShader);
+        _gl.DeleteShader(vertexShader);
+        _gl.DeleteShader(fragmentShader);
     }
 
     public void Use()
